@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muzika Clock</title>
+<style>
+:root{--bg:#080b14;--panel:#111827;--panel2:#171f31;--text:#f3f6ff;--muted:#98a5c2;--accent:#8b5cf6;--cyan:#22d3ee;--border:#263149}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#18213b 0,#080b14 48%);color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:24px clamp(16px,5vw,60px);border-bottom:1px solid #ffffff12}
+.brand{font-weight:800;font-size:1.35rem;letter-spacing:.4px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:.85rem}
+main{width:min(1100px,92vw);margin:32px auto;display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+.card{background:linear-gradient(145deg,#151d30,#0e1422);border:1px solid var(--border);border-radius:24px;padding:25px;box-shadow:0 18px 55px #0004}
+h2{margin:0 0 18px;font-size:1.1rem}.time{font-size:clamp(2.8rem,7vw,5.5rem);font-weight:750;letter-spacing:-3px;text-align:center;margin:22px 0 4px;font-variant-numeric:tabular-nums}.date{text-align:center;color:var(--muted);margin-bottom:24px}
+label{display:block;color:var(--muted);font-size:.88rem;margin:13px 0 7px}
+input,select,button{font:inherit}input,select{width:100%;background:#090f1c;color:var(--text);border:1px solid #303c57;border-radius:12px;padding:13px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b5cf633}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}.primary{background:linear-gradient(100deg,var(--accent),#6d7cff);color:white}.secondary{background:#222d44;color:var(--text);border:1px solid #35415d}.danger{background:#ef4444;color:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.actions button{flex:1}
+.alarm-list{display:grid;gap:10px;margin-top:16px}.alarm{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1220;border:1px solid #263149;border-radius:14px;padding:13px}.alarm strong{font-size:1.2rem}.alarm small{display:block;color:var(--muted);margin-top:3px}.pill{font-size:.75rem;color:#c4b5fd;background:#34245b;padding:5px 9px;border-radius:30px}
+.world{display:grid;gap:10px}.worldrow{display:flex;justify-content:space-between;align-items:center;padding:13px;background:#0b1220;border:1px solid #263149;border-radius:13px}.worldrow span{color:var(--muted);font-size:.9rem}.worldrow strong{font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:15px}.status{color:var(--cyan);font-size:.9rem;min-height:1.3em;margin-top:10px}
+.overlay{position:fixed;inset:0;background:#02040bd9;display:none;place-items:center;padding:20px;z-index:10}.overlay.show{display:grid}.modal{width:min(440px,100%);background:#151d30;border:1px solid #45516d;border-radius:24px;padding:25px;text-align:center;box-shadow:0 25px 90px #0009}.modal h2{font-size:1.6rem}.modal p{color:var(--muted);line-height:1.5}.price{font-size:2.2rem;font-weight:800;color:#fbbf24;margin:12px}.modal .actions{flex-direction:column}.modal button{width:100%}
+footer{text-align:center;color:#66738e;padding:0 20px 30px;font-size:.8rem}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:20px auto}header{padding:18px}.card{padding:20px}.time{letter-spacing:-2px}}
+</style>
+</head>
+<body>
+<header><div class="brand">♫ Muzika <span>Clock</span></div><div class="tag">Your time. Your world.</div></header>
+<main>
+<section class="card">
+<h2>Local time</h2>
+<div class="time" id="liveTime">--:--:--</div>
+<div class="date" id="liveDate">Loading date…</div>
+<h2>Set an alarm</h2>
+<div class="row">
+<div><label for="alarmTime">Alarm time</label><input id="alarmTime" type="time" required></div>
+<div><label for="alarmLabel">Label (optional)</label><input id="alarmLabel" maxlength="32" placeholder="Wake up"></div>
+</div>
+<label for="alarmZone">Time zone for this alarm</label>
+<select id="alarmZone"><option value="local">My device's local time</option></select>
+<div class="actions"><button class="primary" id="addAlarm">＋ Add alarm</button><button class="secondary" id="testSong">▶ Preview song</button></div>
+<div class="status" id="status" role="status"></div>
+<div class="alarm-list" id="alarmList"></div>
+<p class="note">Keep this page open and your device awake for alarms to work. Browser alarms may not fire if the tab is closed, the device sleeps, or notifications/audio are blocked.</p>
+</section>
+<section class="card">
+<h2>World clock</h2>
+<div class="world" id="worldClocks"></div>
+<label for="addCity">Add a world time zone</label>
+<select id="addCity">
+<option value="Europe/London">London · United Kingdom</option>
+<option value="America/New_York">New York · USA</option>
+<option value="Asia/Tokyo">Tokyo · Japan</option>
+<option value="Asia/Dubai">Dubai · UAE</option>
+<option value="Australia/Sydney">Sydney · Australia</option>
+<option value="Africa/Harare">Harare · Zimbabwe</option>
+<option value="Asia/Kolkata">Kolkata · India</option>
+<option value="America/Los_Angeles">Los Angeles · USA</option>
+<option value="Europe/Paris">Paris · France</option>
+</select>
+<div class="actions"><button class="secondary" id="addCityBtn">Add city</button></div>
+<p class="note">World times update automatically using your browser's time-zone database.</p>
+</section>
+</main>
+<footer>Muzika Clock · Dark mode · One original alarm melody</footer>
+
+<div class="overlay" id="alarmOverlay" aria-modal="true" role="dialog">
+<div class="modal">
+<h2>⏰ Alarm is ringing!</h2><p id="ringLabel">Your alarm time has arrived.</p>
+<div class="price">Pay to stop</div>
+<p>This is a demo payment screen. No money is charged and no payment details are collected.</p>
+<div class="actions"><button class="primary" id="demoPay">Simulate payment & stop</button><button class="secondary" id="snooze">Snooze for 5 minutes</button></div>
+<p class="note">For safety, this demo includes a free emergency stop below.</p>
+<button class="danger" id="emergencyStop">Stop alarm (free emergency control)</button>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const alarmList=$('alarmList'), world=$('worldClocks'), status=$('status');
+let alarms=[], cities=[['Africa/Harare','Harare · Zimbabwe'],['Europe/London','London · United Kingdom'],['America/New_York','New York · USA'],['Asia/Tokyo','Tokyo · Japan']];
+let ringing=null, audioCtx=null, melodyTimer=null, alarmTicker=null;
+const zones=['Africa/Harare','Europe/London','America/New_York','Asia/Tokyo','Asia/Dubai','Australia/Sydney','Asia/Kolkata','America/Los_Angeles','Europe/Paris'];
+zones.forEach(z=>{let o=document.createElement('option');o.value=z;o.textContent=z.replaceAll('_',' ');$('alarmZone').append(o)});
+function timeInZone(zone){return new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}
+function updateClock(){$('liveTime').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());$('liveDate').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());renderWorld()}
+function renderWorld(){world.innerHTML='';cities.forEach(([zone,name])=>{let row=document.createElement('div');row.className='worldrow';row.innerHTML=`<span>${name}<br><small>${zone}</small></span><strong>${timeInZone(zone)}</strong>`;world.append(row)})}
+function renderAlarms(){alarmList.innerHTML='';if(!alarms.length){alarmList.innerHTML='<p class="note">No alarms set yet.</p>';return}alarms.forEach(a=>{let row=document.createElement('div');row.className='alarm';row.innerHTML=`<div><strong>${a.time}</strong><small>${a.label||'Muzika alarm'} · ${a.zone==='local'?'Local time':a.zone}</small></div><button class="secondary" aria-label="Delete alarm">Delete</button>`;row.querySelector('button').onclick=()=>{alarms=alarms.filter(x=>x.id!==a.id);renderAlarms()};alarmList.append(row)})}
+$('addAlarm').onclick=()=>{let t=$('alarmTime').value;if(!t){status.textContent='Please choose an alarm time first.';return}alarms.push({id:Date.now()+Math.random(),time:t,label:$('alarmLabel').value.trim(),zone:$('alarmZone').value,firedKey:''});renderAlarms();status.textContent='Alarm added.';$('alarmLabel').value=''};
+$('addCityBtn').onclick=()=>{let z=$('addCity').value;if(cities.some(c=>c[0]===z)){status.textContent='That city is already on your clock.';return}cities.push([z,z.replaceAll('_',' ')]);renderWorld()};
+function playNote(freq,duration=.32){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration+.03)}
+// One short, original five-note Muzika melody; no external song file.
+function playSong(){if(melodyTimer)clearInterval(melodyTimer);let notes=[523.25,659.25,783.99,659.25,587.33],i=0;playNote(notes[0]);melodyTimer=setInterval(()=>{if(i>=notes.length-1){clearInterval(melodyTimer);melodyTimer=null;return}i++;playNote(notes[i])},380)}
+$('testSong').onclick=()=>{playSong();status.textContent='Playing the Muzika Clock melody.'};
+function stopSound(){if(melodyTimer){clearInterval(melodyTimer);melodyTimer=null}if(alarmTicker){clearInterval(alarmTicker);alarmTicker=null}if(ringing){ringing=null}$('alarmOverlay').classList.remove('show')}
+function startRinging(a){ringing=a;$('ringLabel').textContent=(a.label||'Your alarm')+' · '+a.time; $('alarmOverlay').classList.add('show');playSong();alarmTicker=setInterval(playSong,2100)}
+$('demoPay').onclick=()=>{stopSound();status.textContent='Demo payment accepted — alarm stopped. No real payment was made.'};
+$('emergencyStop').onclick=()=>{stopSound();status.textContent='Alarm stopped.'};
+$('snooze').onclick=()=>{if(!ringing)return;let a=ringing;stopSound();let d=new Date(Date.now()+5*60000);let hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');alarms.push({id:Date.now()+Math.random(),time:hh+':'+mm,label:(a.label||'Alarm')+' (snoozed)',zone:'local',firedKey:''});renderAlarms();status.textContent='Snoozed for 5 minutes.'};
+function checkAlarms(){let now=new Date();alarms.forEach(a=>{let hhmm;if(a.zone==='local')hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');else hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:a.zone,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);let key=now.toISOString().slice(0,10)+' '+hhmm;if(hhmm===a.time&&now.getSeconds()<3&&a.firedKey!==key){a.firedKey=key;startRinging(a)}})}
+updateClock();renderAlarms();setInterval(updateClock,1000);setInterval(checkAlarms,1000);
+</script>
+</body>
+</html>
